@@ -44,7 +44,10 @@ struct SystemAudioDump {
       // 3) Build a stream config that only captures audio
       let cfg = SCStreamConfiguration()
       cfg.capturesAudio = true
+      // Only available in macos 15* sdk, check yours $xcrun --show-sdk-version --sdk macosx
+      // It's good to comment this line if you are in macos 13
       cfg.captureMicrophone = false
+
       cfg.excludesCurrentProcessAudio = true  // don't capture our own output
       print("Created configuration")
 
@@ -195,6 +198,9 @@ final class AudioDumper: NSObject, SCStreamDelegate, SCStreamOutput {
 
 // Helper to print to stderr
 @MainActor var standardError = FileHandle.standardError
+
+// Swift version conditional compilation
+#if swift(>=6.0)
 extension FileHandle: @retroactive TextOutputStream {
   public func write(_ string: String) {
     if let data = string.data(using: .utf8) {
@@ -202,3 +208,12 @@ extension FileHandle: @retroactive TextOutputStream {
     }
   }
 }
+#else
+extension FileHandle: TextOutputStream {
+  public func write(_ string: String) {
+    if let data = string.data(using: .utf8) {
+      self.write(data)
+    }
+  }
+}
+#endif

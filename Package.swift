@@ -1,10 +1,10 @@
-// swift-tools-version:6.0
+// swift-tools-version:5.7
 import PackageDescription
 
 let package = Package(
   name: "SystemAudioDump",
   platforms: [
-    .macOS(.v15)
+    .macOS(.v13)
   ],
   dependencies: [
     // no external deps
